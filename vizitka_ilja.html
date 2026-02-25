@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rengaspalvelu Ilya Studenikin — nopea renkaanvaihto, paikkaus, tasapainotus, rengashotelli. Puhutaan suomea, venäjää ja englantia. +358453581508">
+  <meta name="keywords" content="rengaspalvelu, renkaanvaihto, rengashotelli, talvirenkaat, rengaspaikkaus, tasapainotus, hätäpalvelu">
+  <title>Rengaspalvelu — Ilya Studenikin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #080808;
+      --s1:      #111111;
+      --s2:      #181818;
+      --s3:      #1e1e1e;
+      --border:  rgba(255,255,255,0.07);
+      --y:       #f59e0b;
+      --yl:      #fbbf24;
+      --r:       #dc2626;
+      --g:       #22c55e;
+      --wa:      #25d366;
+      --blue:    #3b82f6;
+      --text:    #f1f5f9;
+      --muted:   #64748b;
+      --muted2:  #94a3b8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shake {
+      0%,100% { transform: translate(0); }
+      15%  { transform: translate(-12px, 5px) rotate(-1.5deg); }
+      30%  { transform: translate(12px, -6px) rotate(1.5deg); }
+      45%  { transform: translate(-8px, 8px) rotate(-1deg); }
+      60%  { transform: translate(8px, -6px) rotate(1deg); }
+      75%  { transform: translate(-4px, 4px); }
+      90%  { transform: translate(4px, -3px); }
+    }
+    @keyframes tirepulse {
+      0%,100% { transform: scale(1); }
+      50%     { transform: scale(1.07); }
+    }
+    @keyframes shimmer {
+      from { left: -100%; }
+      to   { left: 160%; }
+    }
+    @keyframes pulse-ring {
+      0%   { transform: scale(1); opacity: .7; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-100%); }
+      to   { transform: translateY(0); }
+    }
+
+    body.shake { animation: shake 0.6s ease-in-out; }
+
+    /* ══════════════════════════════════════
+       LANGUAGE BAR
+    ══════════════════════════════════════ */
+    .lang-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 300;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: .35rem;
+      padding: .5rem 1rem;
+      background: rgba(8,8,8,.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      padding: .28rem .85rem;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .lang-btn.active {
+      background: var(--y);
+      border-color: var(--y);
+      color: #000;
+    }
+    .lang-btn:hover:not(.active) {
+      border-color: rgba(245,158,11,.5);
+      color: var(--y);
+    }
+
+    /* ── Language visibility ── */
+    .t-ru, .t-en { display: none !important; }
+    body.lang-ru .t-fi { display: none !important; }
+    body.lang-ru .t-ru { display: block !important; }
+    body.lang-en .t-fi { display: none !important; }
+    body.lang-en .t-en { display: block !important; }
+    /* inline variants */
+    span.t-ru, span.t-en { display: none !important; }
+    body.lang-ru span.t-fi { display: none !important; }
+    body.lang-ru span.t-ru { display: inline !important; }
+    body.lang-en span.t-fi { display: none !important; }
+    body.lang-en span.t-en { display: inline !important; }
+
+    /* ══════════════════════════════════════
+       SEASONAL BANNER
+    ══════════════════════════════════════ */
+    .season-banner {
+      margin-top: 40px;
+      background: linear-gradient(90deg, rgba(245,158,11,.12), rgba(245,158,11,.06));
+      border-bottom: 1px solid rgba(245,158,11,.3);
+      padding: .7rem 1.25rem;
+      text-align: center;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--yl);
+      animation: slideDown .4s ease;
+    }
+    .season-banner .fi, .season-banner .ru, .season-banner .en { display: inline; }
+
+    /* ══════════════════════════════════════
+       HERO
+    ══════════════════════════════════════ */
+    .hero {
+      padding: 3.5rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(245,158,11,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,158,11,.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 40%, rgba(0,0,0,.75));
+      pointer-events: none;
+    }
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245,158,11,.12);
+      border: 1px solid rgba(245,158,11,.35);
+      color: var(--y);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      padding: .3rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.4rem;
+      animation: fadeUp .4s ease;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 9vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      margin-bottom: .65rem;
+      animation: fadeUp .4s .06s ease both;
+    }
+
+    .hero-sub {
+      font-size: clamp(.85rem, 2.8vw, 1rem);
+      color: var(--muted2);
+      max-width: 480px;
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+      animation: fadeUp .4s .12s ease both;
+    }
+
+    /* Trust row */
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .5rem 1.2rem;
+      margin-bottom: 1.8rem;
+      animation: fadeUp .4s .16s ease both;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--muted2);
+    }
+    .trust-item .ico { font-size: 1rem; }
+    .trust-item strong { color: var(--text); }
+
+    /* Hero CTA */
+    .hero-btns {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      width: 100%;
+      max-width: 320px;
+      animation: fadeUp .4s .2s ease both;
+    }
+    .btn-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-call-hero {
+      background: var(--y);
+      color: #000;
+      box-shadow: 0 4px 22px rgba(245,158,11,.45);
+      font-size: 1.15rem;
+    }
+    .btn-call-hero:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(245,158,11,.65); }
+    .btn-wa-hero {
+      background: var(--wa);
+      color: #fff;
+      box-shadow: 0 4px 22px rgba(37,211,102,.3);
+    }
+    .btn-wa-hero:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(37,211,102,.55); }
+
+    /* ══════════════════════════════════════
+       SERVICES GRID
+    ══════════════════════════════════════ */
+    .section {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem;
+    }
+    .sep { height: 1px; background: var(--border); max-width: 660px; margin: 0 auto; }
+
+    .section-tag {
+      font-size: .66rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .28em;
+      color: var(--y);
+      margin-bottom: .55rem;
+    }
+    .section-title {
+      font-size: clamp(1.35rem, 5.5vw, 2rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 1.5rem;
+    }
+
+    .svc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .65rem;
+    }
+    @media (min-width: 520px) { .svc-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .svc-card {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem .9rem;
+      transition: border-color .2s, transform .15s, box-shadow .15s;
+      cursor: default;
+    }
+    .svc-card:hover {
+      border-color: rgba(245,158,11,.4);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(245,158,11,.08);
+    }
+    .svc-card .card-ico {
+      font-size: 1.5rem;
+      margin-bottom: .55rem;
+      display: block;
+    }
+    .svc-card .card-title {
+      font-size: .88rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: .3rem;
+    }
+    .svc-card .card-sub {
+      font-size: .72rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .svc-card .card-price {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 800;
+      color: var(--y);
+      background: rgba(245,158,11,.1);
+      border-radius: 4px;
+      padding: .15rem .45rem;
+      margin-top: .45rem;
+    }
+    .svc-card.emergency {
+      border-color: rgba(220,38,38,.3);
+      background: linear-gradient(135deg, #111, rgba(220,38,38,.06));
+    }
+    .svc-card.emergency:hover { border-color: rgba(220,38,38,.6); }
+    .svc-card.emergency .card-price { color: var(--r); background: rgba(220,38,38,.1); }
+
+    /* ══════════════════════════════════════
+       INTERACTIVE — PUMP
+    ══════════════════════════════════════ */
+    .pump-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      max-width: 260px;
+      margin: 0 0 1.25rem;
+      transition: transform .4s ease, opacity .4s ease;
+    }
+
+    .gauge-wrap {
+      width: 100%;
+      max-width: 280px;
+      margin-bottom: 1.1rem;
+    }
+    .gauge-psi {
+      font-size: 1.3rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--y);
+      text-align: center;
+      margin-bottom: .4rem;
+      min-height: 2rem;
+      transition: color .2s;
+    }
+    .gauge-outer {
+      height: 9px;
+      background: rgba(255,255,255,.07);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .gauge-inner {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #22c55e 0%, #f59e0b 55%, #dc2626 100%);
+      transition: width .07s linear;
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: .6rem;
+      color: var(--muted);
+      margin-top: .3rem;
+    }
+
+    .btn-pump {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .1rem;
+      background: var(--y);
+      color: #000;
+      font-size: clamp(.95rem, 4vw, 1.2rem);
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 1rem 2.4rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 6px 28px rgba(245,158,11,.45);
+      margin-bottom: 1.2rem;
+    }
+    .btn-pump .sub { font-size: .5em; font-weight: 700; opacity: .7; letter-spacing: .1em; }
+    .btn-pump::after {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 55%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+      transform: skewX(-20deg);
+    }
+    .btn-pump:not(:disabled):hover::after { animation: shimmer .55s ease; }
+    .btn-pump:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(245,158,11,.65); }
+    .btn-pump:active:not(:disabled) { transform: scale(.97); }
+    .btn-pump:disabled { opacity: .5; cursor: not-allowed; }
+
+    .phrase-box {
+      display: none;
+      max-width: 360px;
+      background: var(--s1);
+      border: 1px solid rgba(245,158,11,.3);
+      border-left: 3px solid var(--y);
+      border-radius: 0 12px 12px 0;
+      padding: 1rem 1.3rem;
+      text-align: left;
+      animation: scaleIn .4s ease;
+      margin-bottom: 1.2rem;
+      font-size: .9rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .phrase-box.show { display: block; }
+
+    .pump-contacts {
+      display: none;
+      flex-direction: column;
+      gap: .6rem;
+      width: 100%;
+      max-width: 280px;
+      animation: fadeUp .4s ease;
+    }
+    .pump-contacts.show { display: flex; }
+
+    /* ══════════════════════════════════════
+       DIAGNOSIS
+    ══════════════════════════════════════ */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .6rem;
+      margin-bottom: 1rem;
+    }
+    .diag-btn {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: .9rem .85rem;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color .2s, transform .15s;
+    }
+    .diag-btn:hover { border-color: rgba(245,158,11,.5); transform: translateY(-2px); }
+    .diag-btn.active { border-color: var(--y); background: rgba(245,158,11,.07); }
+    .diag-btn .d-fi { display: block; font-weight: 700; font-size: .85rem; }
+    .diag-btn .d-sub { display: block; font-size: .7rem; color: var(--muted); margin-top: .15rem; }
+
+    .diag-resp {
+      display: none;
+      background: var(--s2);
+      border-left: 3px solid var(--y);
+      border-radius: 0 12px 12px 0;
+      padding: 1.1rem 1.2rem;
+      animation: fadeUp .3s ease;
+    }
+    .diag-resp.show { display: block; }
+    .diag-resp .dr-text { font-weight: 700; font-size: .95rem; line-height: 1.5; }
+    .diag-resp .dr-sub  { font-size: .78rem; color: var(--muted2); margin-top: .25rem; }
+
+    .pill-call {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(245,158,11,.13);
+      border: 1px solid rgba(245,158,11,.4);
+      color: var(--y);
+      font-size: .8rem;
+      font-weight: 700;
+      padding: .48rem 1.1rem;
+      border-radius: 99px;
+      text-decoration: none;
+      margin-top: .85rem;
+      transition: background .2s;
+    }
+    .pill-call:hover { background: rgba(245,158,11,.28); }
+
+    /* ══════════════════════════════════════
+       WHY CHOOSE — 3 PILLARS
+    ══════════════════════════════════════ */
+    .pillars {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: .65rem;
+    }
+    @media (max-width: 400px) { .pillars { grid-template-columns: 1fr; } }
+
+    .pillar {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem .9rem;
+      text-align: center;
+    }
+    .pillar .p-ico { font-size: 1.8rem; display: block; margin-bottom: .5rem; }
+    .pillar .p-title { font-size: .88rem; font-weight: 800; }
+    .pillar .p-sub   { font-size: .72rem; color: var(--muted); margin-top: .25rem; line-height: 1.4; }
+
+    /* ══════════════════════════════════════
+       TOURISTS SECTION
+    ══════════════════════════════════════ */
+    .tourist-box {
+      background: linear-gradient(135deg, #111, rgba(59,130,246,.08));
+      border: 1px solid rgba(59,130,246,.25);
+      border-radius: 16px;
+      padding: 1.8rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .tourist-box::before {
+      content: '✈️';
+      position: absolute;
+      right: 1.5rem; top: 1.2rem;
+      font-size: 2.5rem;
+      opacity: .15;
+    }
+    .tourist-box h3 {
+      font-size: clamp(1.1rem, 4vw, 1.5rem);
+      font-weight: 900;
+      margin-bottom: .55rem;
+      color: #93c5fd;
+    }
+    .tourist-box p {
+      font-size: .88rem;
+      color: var(--muted2);
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+    .tourist-box p strong { color: var(--text); }
+    .lang-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: 1.1rem;
+    }
+    .lang-pill {
+      background: rgba(59,130,246,.14);
+      border: 1px solid rgba(59,130,246,.3);
+      color: #93c5fd;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .3rem .75rem;
+      border-radius: 99px;
+    }
+    .btn-tourist {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: #2563eb;
+      color: #fff;
+      font-size: .9rem;
+      font-weight: 700;
+      padding: .75rem 1.4rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+    .btn-tourist:hover { background: #1d4ed8; transform: translateY(-2px); }
+
+    /* ══════════════════════════════════════
+       CONTACT SECTION
+    ══════════════════════════════════════ */
+    .contact-sec { text-align: center; }
+    .contact-name {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--y);
+      margin: 1rem 0 1.7rem;
+    }
+    .contact-name span { display: block; font-size: .72em; color: var(--muted2); font-weight: 400; margin-top: .2rem; }
+    .big-btns { display: flex; flex-direction: column; gap: .7rem; }
+    .big-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .7rem;
+      padding: 1.15rem;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      border: none;
+      cursor: pointer;
+    }
+    .big-btn.yellow {
+      background: var(--y);
+      color: #000;
+      box-shadow: 0 6px 28px rgba(245,158,11,.45);
+    }
+    .big-btn.yellow:hover { transform: translateY(-3px); box-shadow: 0 14px 44px rgba(245,158,11,.7); }
+    .big-btn.green {
+      background: var(--wa);
+      color: #fff;
+      box-shadow: 0 6px 28px rgba(37,211,102,.35);
+    }
+    .big-btn.green:hover { transform: translateY(-3px); box-shadow: 0 14px 44px rgba(37,211,102,.6); }
+
+    /* ══════════════════════════════════════
+       EASTER EGG
+    ══════════════════════════════════════ */
+    .easter {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(90deg, #1a0a0a, #7c1d1d);
+      border-top: 2px solid rgba(255,255,255,.15);
+      color: #fff;
+      padding: 1.2rem 2.5rem 1.2rem 1.5rem;
+      text-align: center;
+      z-index: 999;
+      animation: fadeUp .4s ease;
+      font-size: .9rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .easter.show { display: block; }
+    .easter-close {
+      position: absolute; top: .6rem; right: .8rem;
+      background: none; border: none;
+      color: rgba(255,255,255,.6); font-size: 1.3rem; cursor: pointer;
+    }
+
+    /* ══════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════ */
+    footer {
+      background: var(--s1);
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .footer-q    { font-size: clamp(.85rem, 3vw, 1rem); font-weight: 700; color: var(--y); line-height: 1.5; }
+    .footer-sig  { margin-top: 1rem; font-size: .66rem; color: var(--muted); }
+
+    /* contact links in text */
+    a.inline-link {
+      color: var(--y);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    a.inline-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LANGUAGE BAR
+════════════════════════════════════════ -->
+<div class="lang-bar">
+  <button class="lang-btn active" data-lang="fi" onclick="setLang('fi')">🇫🇮 FI</button>
+  <button class="lang-btn"        data-lang="ru" onclick="setLang('ru')">🇷🇺 RU</button>
+  <button class="lang-btn"        data-lang="en" onclick="setLang('en')">🇬🇧 EN</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SEASONAL BANNER
+════════════════════════════════════════ -->
+<div class="season-banner" id="season-banner"></div>
+
+<!-- ═══════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">
+    <span class="t-fi">🔧 Rengaspalvelu · Ammattitaitoinen asentaja</span>
+    <span class="t-ru">🔧 Шинный сервис · Профессиональный монтаж</span>
+    <span class="t-en">🔧 Tire Service · Professional Specialist</span>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="t-fi">Renkaat kuntoon —<br>nopeasti ja oikeasti.</span>
+    <span class="t-ru">Шины в порядке —<br>быстро и по-честному.</span>
+    <span class="t-en">Tires Fixed —<br>Fast and Done Right.</span>
+  </h1>
+
+  <div class="hero-sub">
+    <div class="t-fi">Ilya Studenikin · Ammattitaitoinen rengasasentaja<br>Puhun <strong>suomea, venäjää ja englantia</strong> — palvelen kaikki asiakkaat.</div>
+    <div class="t-ru">Илья Студеникин · Профессиональный шиномонтажник<br>Говорю <strong>по-фински, по-русски и по-английски</strong> — обслуживаю всех.</div>
+    <div class="t-en">Ilya Studenikin · Professional Tire Specialist<br>I speak <strong>Finnish, Russian & English</strong> — everyone welcome.</div>
+  </div>
+
+  <!-- Trust row -->
+  <div class="trust-row">
+    <div class="trust-item">
+      <span class="ico">⭐</span>
+      <span><strong>5.0</strong> Google</span>
+    </div>
+    <div class="trust-item">
+      <span class="ico">🔧</span>
+      <span>
+        <strong>5+</strong>
+        <span class="t-fi"> vuotta</span>
+        <span class="t-ru"> лет</span>
+        <span class="t-en"> years</span>
+      </span>
+    </div>
+    <div class="trust-item">
+      <span class="ico">🚗</span>
+      <span>
+        <strong>1 000+</strong>
+        <span class="t-fi"> asiakasta</span>
+        <span class="t-ru"> клиентов</span>
+        <span class="t-en"> customers</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="hero-btns">
+    <a id="h-call" href="#" class="btn-hero btn-call-hero">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" fill="currentColor"/>
+      </svg>
+      <span class="t-fi">📞 Soita nyt</span>
+      <span class="t-ru">📞 Позвони сейчас</span>
+      <span class="t-en">📞 Call Now</span>
+    </a>
+    <a id="h-wa" href="#" target="_blank" rel="noopener" class="btn-hero btn-wa-hero">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+      </svg>
+      💬 WhatsApp
+    </a>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════════
+     SERVICES
+════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-tag">
+    <span class="t-fi">⚙️ Palvelut</span>
+    <span class="t-ru">⚙️ Услуги</span>
+    <span class="t-en">⚙️ Services</span>
+  </div>
+  <h2 class="section-title">
+    <span class="t-fi">Mitä teen</span>
+    <span class="t-ru">Что делаю</span>
+    <span class="t-en">What I Do</span>
+  </h2>
+
+  <div class="svc-grid">
+
+    <div class="svc-card">
+      <span class="card-ico">🔧</span>
+      <div class="card-title t-fi">Renkaanpaikkaus</div>
+      <div class="card-title t-ru">Ремонт прокола</div>
+      <div class="card-title t-en">Puncture Repair</div>
+      <div class="card-sub t-fi">Ruuvi tai naula ei pysäytä sinua.</div>
+      <div class="card-sub t-ru">Саморез или гвоздь — не проблема.</div>
+      <div class="card-sub t-en">Screw or nail — not a problem.</div>
+      <span class="card-price">alk. 20 €</span>
+    </div>
+
+    <div class="svc-card">
+      <span class="card-ico">🔄</span>
+      <div class="card-title t-fi">Renkaanvaihto</div>
+      <div class="card-title t-ru">Смена шин</div>
+      <div class="card-title t-en">Tire Change</div>
+      <div class="card-sub t-fi">Talvi ↔ kesä. Nopeasti, oikeasti.</div>
+      <div class="card-sub t-ru">Зима ↔ лето. Быстро и качественно.</div>
+      <div class="card-sub t-en">Winter ↔ summer. Fast & proper.</div>
+      <span class="card-price">alk. 45 €</span>
+    </div>
+
+    <div class="svc-card">
+      <span class="card-ico">⚖️</span>
+      <div class="card-title t-fi">Tasapainotus</div>
+      <div class="card-title t-ru">Балансировка</div>
+      <div class="card-title t-en">Wheel Balancing</div>
+      <div class="card-sub t-fi">Ei enää tärinää — auto ajaa suoraan.</div>
+      <div class="card-sub t-ru">Больше никакой вибрации — едет ровно.</div>
+      <div class="card-sub t-en">No more vibration — smooth ride.</div>
+      <span class="card-price">4 € / kpl</span>
+    </div>
+
+    <div class="svc-card">
+      <span class="card-ico">🏠</span>
+      <div class="card-title t-fi">Rengashotelli</div>
+      <div class="card-title t-ru">Хранение шин</div>
+      <div class="card-title t-en">Tire Storage</div>
+      <div class="card-sub t-fi">Säilytän renkaat, tuot auton — muuta ei tarvita.</div>
+      <div class="card-sub t-ru">Я храню шины, ты приезжаешь — больше ничего не нужно.</div>
+      <div class="card-sub t-en">I store your tires, you bring the car — simple.</div>
+      <span class="card-price">alk. 65 € / kausi</span>
+    </div>
+
+    <div class="svc-card">
+      <span class="card-ico">❄️</span>
+      <div class="card-title t-fi">Talvirenkaat</div>
+      <div class="card-title t-ru">Зимние шины</div>
+      <div class="card-title t-en">Winter Tires</div>
+      <div class="card-sub t-fi">Nasta- tai kitkarenkaat — täysi paketti.</div>
+      <div class="card-sub t-ru">Шипованные или нешипованные — полный комплект.</div>
+      <div class="card-sub t-en">Studded or friction — full package.</div>
+      <span class="card-price t-fi">Kysy hintaa</span>
+      <span class="card-price t-ru">Спроси цену</span>
+      <span class="card-price t-en">Ask for price</span>
+    </div>
+
+    <div class="svc-card emergency">
+      <span class="card-ico">🚨</span>
+      <div class="card-title t-fi">Hätäpalvelu</div>
+      <div class="card-title t-ru">Экстренный выезд</div>
+      <div class="card-title t-en">Emergency Service</div>
+      <div class="card-sub t-fi">Jäit tielle? Tulen ennen kuin tukka lähtee.</div>
+      <div class="card-sub t-ru">Застрял на дороге? Приеду раньше, чем нервы сдадут.</div>
+      <div class="card-sub t-en">Stuck on the road? I'll be there before you panic.</div>
+      <span class="card-price">24 / 7</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════════
+     INTERACTIVE — PUMP
+════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-tag">
+    <span class="t-fi">🎮 Kokeile!</span>
+    <span class="t-ru">🎮 Попробуй!</span>
+    <span class="t-en">🎮 Try it!</span>
+  </div>
+  <h2 class="section-title" style="margin-bottom:.4rem;">
+    <span class="t-fi">Pumppaa rengas — katso mitä tapahtuu</span>
+    <span class="t-ru">Накачай шину — посмотри что будет</span>
+    <span class="t-en">Pump the tire — see what happens</span>
+  </h2>
+  <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.5rem;">
+    <span class="t-fi">Liikaa painetta on aina huono asia. Ilya tietää.</span>
+    <span class="t-ru">Слишком много давления — всегда плохо. Илья знает.</span>
+    <span class="t-en">Too much pressure is never good. Ilya knows.</span>
+  </p>
+
+  <div class="pump-zone">
+    <div class="svg-wrap" id="svg-wrap"></div>
+
+    <div class="gauge-wrap" id="gauge-wrap" style="display:none">
+      <div class="gauge-psi" id="gauge-psi">0.0 BAR</div>
+      <div class="gauge-outer">
+        <div class="gauge-inner" id="gauge-inner"></div>
+      </div>
+      <div class="gauge-labels">
+        <span>0</span><span>1</span><span>2</span><span>3 ✅</span><span>4</span><span>5 💀</span>
+      </div>
+    </div>
+
+    <button class="btn-pump" id="btn-pump" onclick="startPump()">
+      <span class="t-fi">💨 PUMPPAA RENGAS</span>
+      <span class="t-ru">💨 НАКАЧАЙ ШИНУ</span>
+      <span class="t-en">💨 PUMP THE TIRE</span>
+      <span class="sub t-fi">paina jos uskalat</span>
+      <span class="sub t-ru">жми если не боишься</span>
+      <span class="sub t-en">press if you dare</span>
+    </button>
+
+    <div class="phrase-box" id="phrase-box"></div>
+
+    <div class="pump-contacts" id="pump-contacts">
+      <a id="p-call" href="#" class="btn-hero btn-call-hero" style="font-size:1rem;padding:.9rem 1.5rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" fill="currentColor"/></svg>
+        <span class="t-fi">📞 Soita Ilyalle</span>
+        <span class="t-ru">📞 Позвони Илье</span>
+        <span class="t-en">📞 Call Ilya</span>
+      </a>
+      <a id="p-wa" href="#" target="_blank" rel="noopener" class="btn-hero btn-wa-hero" style="font-size:1rem;padding:.9rem 1.5rem;">
+        💬 WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════════
+     DIAGNOSIS
+════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-tag">
+    <span class="t-fi">🩺 Diagnoosi</span>
+    <span class="t-ru">🩺 Диагностика</span>
+    <span class="t-en">🩺 Diagnosis</span>
+  </div>
+  <h2 class="section-title">
+    <span class="t-fi">Mitä tapahtui renkaallesi?</span>
+    <span class="t-ru">Что случилось с колесом?</span>
+    <span class="t-en">What happened to your tire?</span>
+  </h2>
+
+  <div class="diag-grid">
+    <button class="diag-btn" onclick="diagnose(this,'screw')">
+      <span class="d-fi">🔩 Ruuvi sisässä</span>
+      <span class="d-sub t-fi">Klassikko Suomessa</span>
+      <span class="d-sub t-ru">Саморез внутри</span>
+      <span class="d-sub t-en">Screw in tire</span>
+    </button>
+    <button class="diag-btn" onclick="diagnose(this,'flat')">
+      <span class="d-fi">💨 Ilma loppui</span>
+      <span class="d-sub t-fi">Rengas tyhjenee</span>
+      <span class="d-sub t-ru">Спустило колесо</span>
+      <span class="d-sub t-en">Flat tire</span>
+    </button>
+    <button class="diag-btn" onclick="diagnose(this,'bald')">
+      <span class="d-fi">😬 Liian kulunut</span>
+      <span class="d-sub t-fi">Pinta loppunut</span>
+      <span class="d-sub t-ru">Стёрся протектор</span>
+      <span class="d-sub t-en">Worn out tread</span>
+    </button>
+    <button class="diag-btn" onclick="diagnose(this,'season')">
+      <span class="d-fi">❄️☀️ Sesonkivaihto</span>
+      <span class="d-sub t-fi">Talvi ↔ kesä</span>
+      <span class="d-sub t-ru">Смена сезона</span>
+      <span class="d-sub t-en">Seasonal change</span>
+    </button>
+  </div>
+
+  <div class="diag-resp" id="diag-resp">
+    <div class="dr-text" id="diag-text"></div>
+    <div class="dr-sub"  id="diag-sub"></div>
+    <a id="diag-call" href="#" class="pill-call">
+      <span class="t-fi">📞 Soita nyt — Ilya auttaa</span>
+      <span class="t-ru">📞 Звони — Илья поможет</span>
+      <span class="t-en">📞 Call now — Ilya helps</span>
+    </a>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════════
+     WHY ILYA
+════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-tag">
+    <span class="t-fi">💡 Miksi Ilya?</span>
+    <span class="t-ru">💡 Почему Илья?</span>
+    <span class="t-en">💡 Why Ilya?</span>
+  </div>
+  <h2 class="section-title">
+    <span class="t-fi">Kolme hyvää syytä</span>
+    <span class="t-ru">Три хорошие причины</span>
+    <span class="t-en">Three good reasons</span>
+  </h2>
+
+  <div class="pillars">
+    <div class="pillar">
+      <span class="p-ico">⚡</span>
+      <div class="p-title t-fi">Nopea</div>
+      <div class="p-title t-ru">Быстро</div>
+      <div class="p-title t-en">Fast</div>
+      <div class="p-sub t-fi">Rengas kuntoon samana päivänä. Ei jonoja.</div>
+      <div class="p-sub t-ru">Шины в тот же день. Без очередей.</div>
+      <div class="p-sub t-en">Tires fixed same day. No queues.</div>
+    </div>
+    <div class="pillar">
+      <span class="p-ico">💬</span>
+      <div class="p-title t-fi">Kolme kieltä</div>
+      <div class="p-title t-ru">Три языка</div>
+      <div class="p-title t-en">3 languages</div>
+      <div class="p-sub t-fi">Suomi · Venäjä · Englanti — kaikki ymmärtävät.</div>
+      <div class="p-sub t-ru">Финский · Русский · Английский — все поймут.</div>
+      <div class="p-sub t-en">Finnish · Russian · English — understood by all.</div>
+    </div>
+    <div class="pillar">
+      <span class="p-ico">💰</span>
+      <div class="p-title t-fi">Reilu hinta</div>
+      <div class="p-title t-ru">Честная цена</div>
+      <div class="p-title t-en">Fair price</div>
+      <div class="p-sub t-fi">Ei piilokustannuksia. Hinta sovitaan ensin.</div>
+      <div class="p-sub t-ru">Без скрытых затрат. Сначала оговариваем цену.</div>
+      <div class="p-sub t-en">No hidden costs. Price agreed upfront.</div>
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════════
+     FOR TOURISTS
+════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-tag">✈️ Visitors & Tourists</div>
+
+  <div class="tourist-box">
+    <h3>Visiting Finland? Tire trouble on the road?</h3>
+    <p>
+      <strong>Finnish law requires winter tires</strong> on all vehicles (including foreign-registered) from <strong>November 1</strong> when road conditions demand it. Studded tires are allowed November 1 – March 31. Tires must carry the <strong>❄️ 3PMSF snowflake symbol</strong>.
+    </p>
+    <p>
+      Whether you're driving from Russia, Estonia, Sweden — or renting a car in Helsinki — I can help with <strong>emergency tire service, quick changes, and compliance checks</strong>.
+    </p>
+    <div class="lang-pills">
+      <span class="lang-pill">🇫🇮 Suomi</span>
+      <span class="lang-pill">🇷🇺 Русский</span>
+      <span class="lang-pill">🇬🇧 English</span>
+    </div>
+    <a id="t-call" href="#" class="btn-tourist">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" fill="currentColor"/></svg>
+      Call for Emergency Help
+    </a>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════════
+     CONTACT
+════════════════════════════════════════ -->
+<div class="section contact-sec">
+  <div class="section-tag">
+    <span class="t-fi">📞 Yhteystiedot</span>
+    <span class="t-ru">📞 Контакты</span>
+    <span class="t-en">📞 Contact</span>
+  </div>
+  <h2 class="section-title">
+    <span class="t-fi">Soita ennen kuin rengas lähtee yksin.</span>
+    <span class="t-ru">Позвони до того, как колесо уйдёт само.</span>
+    <span class="t-en">Call before the tire leaves without you.</span>
+  </h2>
+
+  <div class="contact-name">
+    Ilya Studenikin
+    <span>Rengasmies · Илья Студеникин · Tire Specialist</span>
+  </div>
+
+  <div class="big-btns">
+    <a id="c-call" href="#" class="big-btn yellow">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" fill="currentColor"/></svg>
+      +358 45 358 1508
+    </a>
+    <a id="c-wa" href="#" target="_blank" rel="noopener" class="big-btn green">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer>
+  <div class="footer-q">
+    <span class="t-fi">🔄 "Rengas pyörii, Ilya pyörii, elämä pyörii. Kaikki under kontroll."</span>
+    <span class="t-ru">🔄 "Колесо крутится, Илья крутится, жизнь крутится. Всё чётко."</span>
+    <span class="t-en">🔄 "Tires roll, Ilya rolls, life rolls. Everything under control."</span>
+  </div>
+  <div class="footer-sig">Ilya Studenikin · Rengasmies · +358 45 358 1508</div>
+</footer>
+
+<!-- Easter egg -->
+<div class="easter" id="easter">
+  <button class="easter-close" onclick="document.getElementById('easter').classList.remove('show')">✕</button>
+  <div class="t-fi">🤫 Löysit salaisen. Ilya sanoo: osta uudet jo nyt — olet ajanut näillä aivan liian kauan.</div>
+  <div class="t-ru">🤫 Нашёл секрет. Илья говорит: купи уже новые — ты слишком долго ездишь на этих.</div>
+  <div class="t-en">🤫 Secret found. Ilya says: just buy new ones already — you've been riding these way too long.</div>
+</div>
+
+<script>
+  /* ═══════════════════════════════════════
+     PHONE — change here only
+  ═══════════════════════════════════════ */
+  const PHONE = '358453581508';
+  document.querySelectorAll('#h-call,#c-call,#p-call,#t-call,#diag-call')
+    .forEach(el => el.href = 'tel:+' + PHONE);
+  document.querySelectorAll('#h-wa,#c-wa,#p-wa')
+    .forEach(el => el.href = 'https://wa.me/' + PHONE);
+
+  /* ═══════════════════════════════════════
+     LANGUAGE SWITCHER
+  ═══════════════════════════════════════ */
+  function setLang(lang) {
+    document.body.className = document.body.className
+      .replace(/\blang-\w+/g, '').trim();
+    if (lang !== 'fi') document.body.classList.add('lang-' + lang);
+    document.querySelectorAll('.lang-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.lang === lang));
+    document.documentElement.lang = lang;
+    localStorage.setItem('ij-lang', lang);
+  }
+  (function() {
+    const s = localStorage.getItem('ij-lang');
+    if (s && s !== 'fi') setLang(s);
+  })();
+
+  /* ═══════════════════════════════════════
+     SEASONAL BANNER (dynamic)
+  ═══════════════════════════════════════ */
+  (function() {
+    const m = new Date().getMonth() + 1; // 1–12
+    const banner = document.getElementById('season-banner');
+    let msg = '';
+    if (m === 10 || m === 11) {
+      msg = '❄️ <strong>SESONKI!</strong> Talvirenkaat vaihdetaan nyt — älä odota lumeen. &nbsp;·&nbsp; <strong>СЕЗОН!</strong> Меняй зимние шины сейчас. &nbsp;·&nbsp; <strong>SEASON!</strong> Switch to winter tires now.';
+    } else if (m === 3 || m === 4) {
+      msg = '☀️ <strong>SESONKI!</strong> Nastarenkaat pois — kesärenkaat tilalle! &nbsp;·&nbsp; <strong>СЕЗОН!</strong> Снимай шипы — пора на летние! &nbsp;·&nbsp; <strong>SEASON!</strong> Swap to summer tires now!';
+    } else if (m === 12 || m === 1 || m === 2) {
+      msg = '❄️ Talviaika — 3PMSF-merkki vaaditaan kaikilta ajoneuvoilta. &nbsp;·&nbsp; Зима — все авто должны иметь шины 3PMSF. &nbsp;·&nbsp; Winter — 3PMSF tires required on all vehicles.';
+    } else {
+      msg = '🔧 Renkaat kuntoon nopeasti. Soita Ilyalle! &nbsp;·&nbsp; Шины в порядке — быстро. Звони Илье! &nbsp;·&nbsp; Tires fixed fast. Call Ilya!';
+    }
+    banner.innerHTML = msg;
+  })();
+
+  /* ═══════════════════════════════════════
+     SVG ILLUSTRATIONS
+  ═══════════════════════════════════════ */
+  const SVG_FACE = `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+    <defs>
+      <filter id="gF"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="eyeG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient>
+    </defs>
+    <circle cx="120" cy="120" r="106" fill="#090909" stroke="#1e1e1e" stroke-width="28" filter="url(#gF)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(  0 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate( 30 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate( 60 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate( 90 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(120 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(150 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(180 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(210 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(240 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(270 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(300 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(330 120 120)"/>
+    <circle cx="120" cy="120" r="64" fill="#0c0c0c" stroke="#242424" stroke-width="3.5"/>
+    <line x1="120" y1="58" x2="120" y2="182" stroke="#1c1c1c" stroke-width="9" stroke-linecap="round"/>
+    <line x1="120" y1="58" x2="120" y2="182" stroke="#1c1c1c" stroke-width="9" stroke-linecap="round" transform="rotate(60 120 120)"/>
+    <line x1="120" y1="58" x2="120" y2="182" stroke="#1c1c1c" stroke-width="9" stroke-linecap="round" transform="rotate(120 120 120)"/>
+    <circle cx="120" cy="120" r="18" fill="#111" stroke="#282828" stroke-width="2"/>
+    <path d="M76 100 L104 112" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M136 112 L164 100" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="93"  cy="128" rx="12" ry="13" fill="url(#eyeG)" filter="url(#gF)"/>
+    <ellipse cx="147" cy="128" rx="12" ry="13" fill="url(#eyeG)" filter="url(#gF)"/>
+    <circle  cx="89"  cy="124" r="5"   fill="#000"/>
+    <circle  cx="143" cy="124" r="5"   fill="#000"/>
+    <path d="M80 158 Q120 175 160 158" stroke="#f59e0b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <rect x="92"  y="159" width="8" height="11" rx="2" fill="#f3f4f6"/>
+    <rect x="104" y="160" width="8" height="12" rx="2" fill="#f3f4f6"/>
+    <rect x="116" y="160" width="8" height="12" rx="2" fill="#f3f4f6"/>
+    <rect x="128" y="160" width="8" height="12" rx="2" fill="#f3f4f6"/>
+    <rect x="140" y="159" width="8" height="11" rx="2" fill="#f3f4f6"/>
+    <circle cx="60"  cy="78" r="10" fill="#181818" opacity=".7"/>
+    <circle cx="47"  cy="64" r="8"  fill="#181818" opacity=".5"/>
+    <circle cx="180" cy="78" r="10" fill="#181818" opacity=".7"/>
+    <circle cx="193" cy="64" r="8"  fill="#181818" opacity=".5"/>
+  </svg>`;
+
+  const SVG_COOL = `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+    <defs>
+      <filter id="gC"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <circle cx="120" cy="120" r="106" fill="#090909" stroke="#1e1e1e" stroke-width="28" filter="url(#gC)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(  0 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate( 45 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate( 90 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(135 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(180 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(225 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(270 120 120)"/>
+    <rect x="113" y="5"  width="14" height="20" rx="4" fill="#222" transform="rotate(315 120 120)"/>
+    <circle cx="120" cy="120" r="64" fill="#0c0c0c" stroke="#242424" stroke-width="3.5"/>
+    <line x1="120" y1="58" x2="120" y2="182" stroke="#1c1c1c" stroke-width="9" stroke-linecap="round" transform="rotate( 0 120 120)"/>
+    <line x1="120" y1="58" x2="120" y2="182" stroke="#1c1c1c" stroke-width="9" stroke-linecap="round" transform="rotate(72 120 120)"/>
+    <line x1="120" y1="58" x2="120" y2="182" stroke="#1c1c1c" stroke-width="9" stroke-linecap="round" transform="rotate(144 120 120)"/>
+    <circle cx="120" cy="120" r="18" fill="#111" stroke="#282828" stroke-width="2"/>
+    <!-- Sunglasses -->
+    <rect x="78"  y="102" width="30" height="20" rx="8" fill="#1a1a1a" stroke="#f59e0b" stroke-width="2.5"/>
+    <rect x="130" y="102" width="30" height="20" rx="8" fill="#1a1a1a" stroke="#f59e0b" stroke-width="2.5"/>
+    <line x1="108" y1="112" x2="132" y2="112" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="78"  y1="112" x2="68"  y2="108" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+    <line x1="160" y1="112" x2="170" y2="108" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+    <!-- Cool smile -->
+    <path d="M88 150 Q120 168 152 150" stroke="#f59e0b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <!-- Stars -->
+    <text x="46"  y="72"  font-size="14" fill="#f59e0b" opacity=".8" font-family="sans-serif">✦</text>
+    <text x="187" y="72"  font-size="14" fill="#f59e0b" opacity=".8" font-family="sans-serif">✦</text>
+    <text x="195" y="100" font-size="9"  fill="#fbbf24" opacity=".6" font-family="sans-serif">★</text>
+    <text x="38"  y="100" font-size="9"  fill="#fbbf24" opacity=".6" font-family="sans-serif">★</text>
+    <text x="118" y="30"  font-size="9"  fill="#f59e0b" opacity=".5" font-family="sans-serif">✦</text>
+    <!-- Yellow accent circle -->
+    <circle cx="120" cy="120" r="76" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,8" opacity=".3"/>
+  </svg>`;
+
+  const svgs = [SVG_FACE, SVG_COOL];
+  document.getElementById('svg-wrap').innerHTML = svgs[Math.floor(Math.random() * svgs.length)];
+
+  /* ═══════════════════════════════════════
+     AUDIO
+  ═══════════════════════════════════════ */
+  let _ac = null;
+  function getAC() {
+    if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+    return _ac;
+  }
+  function playInflate() {
+    const c = getAC(), dur = 2.5, sr = c.sampleRate;
+    const buf = c.createBuffer(1, sr * dur, sr);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1800, c.currentTime);
+    bp.frequency.linearRampToValueAtTime(8500, c.currentTime + 2.3);
+    bp.Q.value = 1.3;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, c.currentTime);
+    g.gain.linearRampToValueAtTime(0.4, c.currentTime + 0.1);
+    g.gain.setValueAtTime(0.4, c.currentTime + 2.0);
+    g.gain.linearRampToValueAtTime(0, c.currentTime + dur);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    src.start(); src.stop(c.currentTime + dur);
+  }
+  function playPop() {
+    const c = getAC();
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(200, c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(18, c.currentTime + 0.4);
+    og.gain.setValueAtTime(2.5, c.currentTime);
+    og.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.4);
+    o.connect(og); og.connect(c.destination);
+    o.start(); o.stop(c.currentTime + 0.45);
+    const nb = c.createBuffer(1, c.sampleRate * 0.28, c.sampleRate);
+    const nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const ns = c.createBufferSource(); ns.buffer = nb;
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(1.4, c.currentTime);
+    ng.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.28);
+    const nhp = c.createBiquadFilter(); nhp.type = 'highpass'; nhp.frequency.value = 800;
+    ns.connect(nhp); nhp.connect(ng); ng.connect(c.destination);
+    ns.start();
+  }
+
+  /* ═══════════════════════════════════════
+     PUMP BUTTON
+  ═══════════════════════════════════════ */
+  const phrases = {
+    fi: [
+      'Saatana. Liikaa painetta — kuin sinun arkiviikossasi. Soita Ilyalle.',
+      'Räjähti. Klassikko. Hyvä ettei tiellä — tule talliin.',
+      'Perkele! Rengas meni, hermosi meni. Minulla on molemmat.',
+      'Boom. Homma hoidetaan. Soita jo, äläkä jahkaile.',
+      'No niin. Tapahtuu parhaimmillekin. Ilya hoitaa sen.'
+    ],
+    ru: [
+      'Блять. Слишком много давления — как в твоих буднях. Звони Илье.',
+      'Взорвалось. Классика. Хорошо не на дороге — приезжай.',
+      'Пиздец! Колесо ушло, нервы ушли. У меня и то и другое.',
+      'Бум. Разберёмся. Звони уже, не тупи.',
+      'Ну вот. Бывает с лучшими. Илья разберётся.'
+    ],
+    en: [
+      'Bang. Too much pressure — happens to the best of us. Call Ilya.',
+      'Classic blowout. Good thing you were not on the highway. Come on in.',
+      'Boom! Tire gone, nerves gone. Ilya has both covered.',
+      'Pop goes the tire. Ilya fixes it. Call now.',
+      'Well. That happened. Ilya handles it — fast.'
+    ]
+  };
+
+  let pumping = false;
+  function getCurrentLang() {
+    if (document.body.classList.contains('lang-ru')) return 'ru';
+    if (document.body.classList.contains('lang-en')) return 'en';
+    return 'fi';
+  }
+
+  function startPump() {
+    if (pumping) return;
+    pumping = true;
+    const btn = document.getElementById('btn-pump');
+    btn.disabled = true;
+    const lang = getCurrentLang();
+    btn.innerHTML = lang === 'fi' ? '💨 Pumpataan…' : lang === 'ru' ? '💨 Накачиваем…' : '💨 Pumping…';
+
+    document.getElementById('gauge-wrap').style.display = 'block';
+    const svgEl = document.querySelector('#svg-wrap svg');
+    if (svgEl) svgEl.style.animation = 'tirepulse .38s ease-in-out infinite';
+    playInflate();
+
+    let p = 0;
+    const iv = setInterval(() => {
+      p += 2;
+      const bar = (p / 100 * 5.4).toFixed(1);
+      document.getElementById('gauge-psi').textContent = bar + ' BAR';
+      document.getElementById('gauge-inner').style.width = p + '%';
+      if (p >= 100) { clearInterval(iv); setTimeout(doExplosion, 120); }
+    }, 52);
+  }
+
+  function doExplosion() {
+    playPop();
+    const svgEl = document.querySelector('#svg-wrap svg');
+    if (svgEl) {
+      svgEl.style.animation = 'none';
+      svgEl.style.transform = 'scale(1.35)';
+      svgEl.style.opacity = '.2';
+      setTimeout(() => { svgEl.style.transform = ''; svgEl.style.opacity = ''; }, 400);
+    }
+    document.body.classList.add('shake');
+    setTimeout(() => document.body.classList.remove('shake'), 680);
+    document.getElementById('gauge-inner').style.background = '#dc2626';
+    const gp = document.getElementById('gauge-psi');
+    gp.style.color = '#dc2626';
+    gp.textContent = '💥 RÄJÄHTI!';
+
+    const lang = getCurrentLang();
+    const pool = phrases[lang];
+    const box = document.getElementById('phrase-box');
+    box.textContent = pool[Math.floor(Math.random() * pool.length)];
+    box.classList.add('show');
+
+    setTimeout(() => document.getElementById('pump-contacts').classList.add('show'), 380);
+
+    const btn = document.getElementById('btn-pump');
+    btn.innerHTML = lang === 'fi' ? '🔁 Uudelleen' : lang === 'ru' ? '🔁 Ещё раз' : '🔁 Try again';
+    btn.disabled = false;
+    btn.onclick = resetPump;
+  }
+
+  function resetPump() {
+    pumping = false;
+    const btn = document.getElementById('btn-pump');
+    btn.innerHTML = `<span class="t-fi">💨 PUMPPAA RENGAS</span><span class="t-ru">💨 НАКАЧАЙ ШИНУ</span><span class="t-en">💨 PUMP THE TIRE</span><span class="sub t-fi">paina jos uskalat</span><span class="sub t-ru">жми если не боишься</span><span class="sub t-en">press if you dare</span>`;
+    btn.onclick = startPump;
+    btn.disabled = false;
+    document.getElementById('gauge-wrap').style.display = 'none';
+    const gi = document.getElementById('gauge-inner');
+    gi.style.width = '0%'; gi.style.background = '';
+    const gp = document.getElementById('gauge-psi');
+    gp.style.color = ''; gp.textContent = '0.0 BAR';
+    document.getElementById('phrase-box').classList.remove('show');
+    document.getElementById('pump-contacts').classList.remove('show');
+    const svgEl = document.querySelector('#svg-wrap svg');
+    if (svgEl) { svgEl.style.animation = ''; svgEl.style.transform = ''; svgEl.style.opacity = ''; }
+    // re-apply lang
+    const lang = localStorage.getItem('ij-lang');
+    if (lang && lang !== 'fi') setLang(lang);
+  }
+
+  /* ═══════════════════════════════════════
+     DIAGNOSIS
+  ═══════════════════════════════════════ */
+  const diagDB = {
+    screw: {
+      fi: { t: '🔩 Ruuvi-Pekka iski taas. 10 minuuttia — Pekka häviää, sinä jatkat matkaa.', s: 'Renkaanpaikkaus alk. 20 € — nopea ja edullinen ratkaisu.' },
+      ru: { t: '🔩 Саморез-Петрович снова нанёс удар. 10 минут — Петрович проигрывает, ты едешь.', s: 'Ремонт прокола от 20 € — быстро и недорого.' },
+      en: { t: '🔩 Classic screw-in-tire situation. 10 minutes — screw loses, you drive on.', s: 'Puncture repair from 20 € — fast and affordable.' }
+    },
+    flat: {
+      fi: { t: '💨 Ilma lähti lomalle ilman lupaa. Haen sen takaisin — piste.', s: 'Paikkaus tai vaihto riippuen vauriosta. Soita, kerrotaan hinta.' },
+      ru: { t: '💨 Воздух ушёл в отпуск без предупреждения. Верну обратно. Точка.', s: 'Ремонт или замена — зависит от повреждения. Звони, скажу цену.' },
+      en: { t: '💨 Air left on holiday without notice. I\'ll bring it back. Period.', s: 'Repair or replace depending on damage. Call for a quote.' }
+    },
+    bald: {
+      fi: { t: '😬 Teknisesti vielä rengas. Käytännössä — luistelukaukalo. Vaihdetaan.', s: 'Talvirenkaissa min. 3 mm, kesässä 1.6 mm — laki on laki.' },
+      ru: { t: '😬 Технически ещё шина. На практике — каток. Меняем.', s: 'Зимние: мин. 3 мм, летние: 1.6 мм — закон есть закон.' },
+      en: { t: '😬 Technically still a tire. Practically — an ice rink. Let\'s change it.', s: 'Winter min. 3 mm, summer 1.6 mm — law is law.' }
+    },
+    season: {
+      fi: { t: '❄️☀️ Oikea aika vaihtaa! Sesonkiaikana paikat täyttyvät päivässä — varaa nyt.', s: 'Renkaanvaihto alk. 45 € · Rengashotelli alk. 65 € / kausi.' },
+      ru: { t: '❄️☀️ Самое время менять! В сезон места заканчиваются за день — записывайся сейчас.', s: 'Смена шин от 45 € · Хранение шин от 65 € / сезон.' },
+      en: { t: '❄️☀️ Perfect timing! During peak season slots fill within a day — book now.', s: 'Tire change from 45 € · Tire storage from 65 € / season.' }
+    }
+  };
+
+  function diagnose(btn, type) {
+    document.querySelectorAll('.diag-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const lang = getCurrentLang();
+    const d = diagDB[type][lang];
+    document.getElementById('diag-text').textContent = d.t;
+    document.getElementById('diag-sub').textContent = d.s;
+    const resp = document.getElementById('diag-resp');
+    resp.classList.remove('show');
+    void resp.offsetWidth;
+    resp.classList.add('show');
+  }
+
+  /* ═══════════════════════════════════════
+     EASTER EGG — 3 clicks on empty
+  ═══════════════════════════════════════ */
+  let clicks = 0, clickTimer;
+  document.addEventListener('click', e => {
+    if (e.target.closest('button, a, input')) return;
+    clicks++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => { clicks = 0; }, 1800);
+    if (clicks >= 3) {
+      clicks = 0;
+      document.getElementById('easter').classList.add('show');
+    }
+  });
+</script>
+</body>
+</html>
